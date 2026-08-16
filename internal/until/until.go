@@ -12,6 +12,12 @@ func WaitUntil(ctx context.Context) error {
 		<-ctx.Done()
 		return ctx.Err()
 	}
-	time.Sleep(time.Until(d))
-	return ctx.Err()
+	t := time.NewTimer(time.Until(d))
+	defer t.Stop()
+	select {
+	case <-ctx.Done():
+		return ctx.Err()
+	case <-t.C:
+		return ctx.Err()
+	}
 }
